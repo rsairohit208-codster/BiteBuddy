@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private user account profile containing contact PII, saved addresses, and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 15, "pattern": "^[0-9+\\-\\s]{0,15}$" },
+        "role": { "type": "string", "enum": ["customer", "owner", "delivery", "admin"] },
+        "loyaltyPoints": { "type": "number" },
+        "savedRestaurantIds": { "type": "array", "description": "Bounded up to 50 restaurant IDs" },
+        "addresses": { "type": "array", "description": "Bounded up to 5 Indian delivery addresses" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "phone", "role", "loyaltyPoints", "savedRestaurantIds", "addresses", "createdAt", "updatedAt"]
+    },
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "Restaurant listing managed by an owner and verified by platform admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "cuisine": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "locality": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "pinCode": { "type": "string", "pattern": "^[1-9][0-9]{5}$", "minLength": 6, "maxLength": 6 },
+        "fssaiNumber": { "type": "string", "maxLength": 20 },
+        "gstNumber": { "type": "string", "maxLength": 20 },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "deliveryTimeMin": { "type": "number" },
+        "minOrderInr": { "type": "number" },
+        "deliveryFeeInr": { "type": "number" },
+        "isVegOnly": { "type": "boolean" },
+        "isOpen": { "type": "boolean" },
+        "isPromoted": { "type": "boolean" },
+        "commissionRate": { "type": "number" },
+        "subscriptionTier": { "type": "string", "enum": ["standard", "growth", "enterprise"] },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "cuisine", "description", "city", "locality", "pinCode", "imageUrl", "rating", "reviewCount", "deliveryTimeMin", "minOrderInr", "deliveryFeeInr", "isVegOnly", "isOpen", "isPromoted", "commissionRate", "subscriptionTier", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Dish item belonging to a restaurant subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 300 },
+        "priceInr": { "type": "number" },
+        "isVeg": { "type": "boolean" },
+        "isAvailable": { "type": "boolean" },
+        "isBestseller": { "type": "boolean" },
+        "spiceLevel": { "type": "string", "enum": ["mild", "medium", "spicy"] },
+        "prepTimeMin": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "restaurantId", "ownerId", "name", "category", "description", "priceInr", "isVeg", "isAvailable", "isBestseller", "spiceLevel", "prepTimeMin", "imageUrl", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Centralized food order tracking document shared across customer, restaurant, delivery partner, and admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customerPhone": { "type": "string", "minLength": 6, "maxLength": 15 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "restaurantOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deliveryPartnerId": { "type": "string", "maxLength": 128 },
+        "deliveryPartnerName": { "type": "string", "maxLength": 100 },
+        "items": { "type": "array", "description": "Bounded up to 25 cart line items" },
+        "subtotalInr": { "type": "number" },
+        "discountInr": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 24 },
+        "gstInr": { "type": "number" },
+        "deliveryFeeInr": { "type": "number" },
+        "totalInr": { "type": "number" },
+        "commissionInr": { "type": "number" },
+        "deliveryEarningInr": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "CARD", "NETBANKING", "COD"] },
+        "paymentRef": { "type": "string", "maxLength": 64 },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "refunded"] },
+        "status": { "type": "string", "enum": ["placed", "confirmed", "preparing", "ready", "picked_up", "out_for_delivery", "delivered", "rejected", "cancelled"] },
+        "deliveryAddress": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "pinCode": { "type": "string", "pattern": "^[1-9][0-9]{5}$", "minLength": 6, "maxLength": 6 },
+        "deliveryNote": { "type": "string", "maxLength": 200 },
+        "refundStatus": { "type": "string", "enum": ["none", "requested", "approved", "rejected"] },
+        "refundReason": { "type": "string", "maxLength": 200 },
+        "ratingSubmitted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "customerId", "customerName", "customerPhone", "restaurantId", "restaurantName", "restaurantOwnerId", "deliveryPartnerId", "deliveryPartnerName", "items", "subtotalInr", "discountInr", "couponCode", "gstInr", "deliveryFeeInr", "totalInr", "commissionInr", "deliveryEarningInr", "paymentMethod", "paymentRef", "paymentStatus", "status", "deliveryAddress", "pinCode", "deliveryNote", "refundStatus", "refundReason", "ratingSubmitted", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified customer rating and review linked to a delivered order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "customerId", "customerName", "restaurantId", "rating", "comment", "createdAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Platform promotional discount code managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[A-Z0-9]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 200 },
+        "discountType": { "type": "string", "enum": ["percent", "flat"] },
+        "discountValue": { "type": "number" },
+        "minOrderInr": { "type": "number" },
+        "maxDiscountInr": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "title", "description", "discountType", "discountValue", "minOrderInr", "maxDiscountInr", "isActive", "createdAt", "updatedAt"]
+    },
+    "DeliveryPartner": {
+      "title": "DeliveryPartner",
+      "description": "Registered delivery partner profile and earnings summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 15 },
+        "vehicleType": { "type": "string", "enum": ["bike", "scooter", "ev", "bicycle"] },
+        "vehicleNumber": { "type": "string", "maxLength": 20 },
+        "zonePinCode": { "type": "string", "pattern": "^[1-9][0-9]{5}$", "minLength": 6, "maxLength": 6 },
+        "isAvailable": { "type": "boolean" },
+        "isVerified": { "type": "boolean" },
+        "totalDeliveries": { "type": "number" },
+        "totalEarningsInr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "phone", "vehicleType", "vehicleNumber", "zonePinCode", "isAvailable", "isVerified", "totalDeliveries", "totalEarningsInr", "createdAt", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Customer dispute or complaint ticket handled by platform admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "restaurantName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "investigating", "resolved"] },
+        "resolutionNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "orderNumber", "userId", "userName", "restaurantName", "subject", "description", "status", "resolutionNote", "createdAt", "updatedAt"]
+    },
+    "MetaFlag": {
+      "title": "MetaFlag",
+      "description": "One-time initialization sentinel document.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user account profiles with PII isolation."
+    },
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Verified public restaurant catalog and owner management docs."
+    },
+    "/restaurants/{restaurantId}/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Menu item subcollection bound to parent restaurant owner."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Orders shared strictly among customer, restaurant owner, assigned delivery partner, and admin."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Public restaurant reviews created by verified order customers."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Active promotional discount codes managed by platform admin."
+    },
+    "/deliveryPartners/{partnerId}": {
+      "schema": { "$ref": "#/entities/DeliveryPartner" },
+      "description": "Delivery partner profiles and payout summaries."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Support complaints accessible strictly to reporter and admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/MetaFlag" },
+      "description": "Trusted admin UID registry (no client writes allowed)."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/MetaFlag" },
+      "description": "Platform initialization flags written only by admin."
+    }
+  }
+}

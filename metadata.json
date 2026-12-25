@@ -1,0 +1,6 @@
+{
+  "name": "BiteBuddy",
+  "description": "Restaurant food ordering and delivery platform connecting customers, restaurants, delivery partners, and administrators across India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
